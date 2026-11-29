@@ -210,6 +210,14 @@ const Q=[
  {q:"Si l’amour était une chanson, elle serait…",a:["Lente et romantique","Joyeuse et dansante","Douce, à fredonner à deux","Pleine d’émotion et de surprises"]}
 ];
 
+const MAIL_KEY=''; // Web3Forms access key
+let sent=false;
+function sendAnswers(){
+  if(!MAIL_KEY||sent)return;sent=true;
+  const msg=Q.map((q,i)=>`${i+1}. ${q.q}\n   → ${q.a[answers[i]]??'(pas de réponse)'}`).join('\n\n');
+  fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({access_key:MAIL_KEY,subject:'Ses réponses à ton quiz (coco)',from_name:'Pour toi',message:msg})}).catch(()=>{sent=false});
+}
 /* ---------- quiz ---------- */
 const card=$('#card'),body=$('#cardBody'),bar=$('#barFill');
 let cur=0,answers=[],busy=false;
@@ -219,7 +227,7 @@ function intro(){
   body.className='enter';
   body.innerHTML=`<p class="eyebrow">${Q.length} questions · aucune mauvaise réponse</p>
   <h1>Quelques questions, rien que pour toi</h1>
-  <p class="sub">Réponds d’instinct, avec ton cœur. Ça prend deux minutes.</p>
+  <p class="sub">Réponds d’instinct, avec ton cœur. Ça prend deux minutes. Tes réponses me seront envoyées à la fin.</p>
   <button class="cta" id="go" type="button">Commencer</button>`;
 }
 function show(n){
@@ -272,6 +280,7 @@ const scene=$('#scene'),msg=$('#msg'),replay=$('#replay'),line=$('#line');
 let ambient=null;
 function say(t,ms){line.textContent=t;line.classList.add('on');T(ms,()=>line.classList.remove('on'))}
 function finale(){
+  sendAnswers();
   document.body.classList.add('cinema');card.classList.add('gone');tspeed=reduce?.3:1.5;
   T(900,()=>say('Merci d’avoir répondu avec ton cœur.',2600));
   T(4200,()=>say('Il me restait une dernière chose à te dire.',2600));
